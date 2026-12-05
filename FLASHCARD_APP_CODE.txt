@@ -1,0 +1,400 @@
+FLASHCARD QUIZ APP — COMPLETE SOURCE CODE
+
+INDEX.HTML
+==========
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flashcard Quiz</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Flashcard home">
+        <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span>Flashcards</span>
+      </a>
+      <button class="add-button" id="addButton" type="button"><span aria-hidden="true">+</span>Add Card</button>
+    </header>
+
+    <section class="study-area" aria-label="Flashcard study area">
+      <div class="counter-row">
+        <span class="deck-label">My Deck</span>
+        <span class="card-count" id="cardCount">Card 1 of 5</span>
+      </div>
+
+      <article class="flashcard" id="flashcard">
+        <div class="card-actions">
+          <button class="icon-button" id="editButton" type="button" aria-label="Edit card" title="Edit card">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          </button>
+          <button class="icon-button danger" id="deleteButton" type="button" aria-label="Delete card" title="Delete card">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m2 0-1 14H7L6 6m4 4v6m4-6v6"/></svg>
+          </button>
+        </div>
+        <div class="card-content">
+          <span class="card-tag" id="cardTag">QUESTION</span>
+          <h1 id="cardText">What is the capital of France?</h1>
+        </div>
+        <button class="answer-button" id="answerButton" type="button">Show Answer</button>
+      </article>
+
+      <nav class="navigation" aria-label="Card navigation">
+        <button class="nav-button" id="previousButton" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>Previous
+        </button>
+        <button class="nav-button primary" id="nextButton" type="button">
+          Next<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+      </nav>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="modalBackdrop" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <h2 id="modalTitle">Add Flashcard</h2>
+        <button class="icon-button modal-close" id="closeModal" type="button" aria-label="Close">×</button>
+      </div>
+      <form id="cardForm">
+        <label for="questionInput">Question</label>
+        <textarea id="questionInput" rows="3" required placeholder="Enter a question"></textarea>
+        <label for="answerInput">Answer</label>
+        <textarea id="answerInput" rows="3" required placeholder="Enter the answer"></textarea>
+        <div class="modal-actions">
+          <button class="cancel-button" id="cancelButton" type="button">Cancel</button>
+          <button class="save-button" type="submit">Save Card</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
+
+STYLES.CSS
+==========
+:root {
+  --ink: #182139;
+  --muted: #7c8496;
+  --purple: #6558d9;
+  --purple-dark: #5548c5;
+  --lavender: #f1efff;
+  --line: #e8e9ef;
+  --paper: #ffffff;
+  --danger: #d95454;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--ink);
+  font-family: "DM Sans", sans-serif;
+  background: #fbfbfd;
+}
+
+button, textarea { font: inherit; }
+button { cursor: pointer; }
+.app-shell { min-height: 100vh; }
+
+.topbar {
+  height: 88px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 clamp(24px, 6vw, 88px);
+  background: rgba(255, 255, 255, 0.92);
+  border-bottom: 1px solid var(--line);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--ink);
+  text-decoration: none;
+  font-family: "Manrope", sans-serif;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.brand-mark {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  position: relative;
+  border-radius: 12px;
+  background: var(--purple);
+  box-shadow: 0 7px 16px rgba(101, 88, 217, 0.18);
+}
+.brand-mark span { position: absolute; width: 18px; height: 12px; border: 2px solid white; border-radius: 3px; }
+.brand-mark span:nth-child(1) { transform: translate(-3px, -3px); }
+.brand-mark span:nth-child(2) { transform: translate(3px, 3px); }
+.brand-mark span:nth-child(3) { width: 6px; height: 2px; border: 0; background: white; transform: translate(0, 1px); }
+
+.add-button {
+  height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 10px;
+  color: white;
+  background: var(--purple);
+  font-weight: 700;
+  box-shadow: 0 8px 18px rgba(101, 88, 217, 0.16);
+}
+.add-button span { font-size: 24px; line-height: 1; }
+.add-button:hover { background: var(--purple-dark); transform: translateY(-1px); }
+
+.study-area { width: min(760px, calc(100% - 32px)); margin: 48px auto 60px; }
+.counter-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; padding: 0 2px; }
+.deck-label { font-weight: 700; }
+.card-count { color: var(--muted); font-size: 14px; font-weight: 600; }
+
+.flashcard {
+  position: relative;
+  min-height: 440px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 1px solid #ececf2;
+  border-radius: 18px;
+  background: var(--paper);
+  box-shadow: 0 14px 40px rgba(34, 39, 74, 0.07);
+}
+.card-actions { position: absolute; top: 20px; right: 20px; display: flex; gap: 8px; }
+.icon-button {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  color: #70788a;
+  background: white;
+}
+.icon-button svg { width: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.icon-button:hover { color: var(--purple); border-color: #d9d5f8; background: #faf9ff; }
+.icon-button.danger:hover { color: var(--danger); border-color: #f1cccc; background: #fffafa; }
+
+.card-content { max-width: 620px; padding: 44px 60px; text-align: center; transition: 0.15s ease; }
+.card-content.changing { opacity: 0; transform: translateY(5px); }
+.card-tag { display: inline-block; margin-bottom: 20px; color: var(--purple); font-size: 12px; font-weight: 800; letter-spacing: 1.5px; }
+.card-content h1 { margin: 0; max-width: 600px; font-family: "Manrope", sans-serif; font-size: clamp(26px, 4vw, 38px); line-height: 1.28; letter-spacing: -1px; }
+
+.answer-button {
+  position: absolute;
+  bottom: 30px;
+  min-width: 150px;
+  height: 46px;
+  border: 0;
+  border-radius: 9px;
+  color: var(--purple);
+  background: var(--lavender);
+  font-weight: 700;
+}
+.answer-button:hover { background: #e7e3ff; }
+
+.navigation { display: flex; justify-content: space-between; margin-top: 22px; }
+.nav-button {
+  height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 18px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  color: var(--ink);
+  background: white;
+  font-weight: 700;
+}
+.nav-button svg { width: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.nav-button.primary { color: white; border-color: var(--purple); background: var(--purple); }
+.nav-button:disabled { opacity: 0.42; cursor: not-allowed; }
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  opacity: 0;
+  visibility: hidden;
+  background: rgba(20, 24, 43, 0.42);
+  backdrop-filter: blur(4px);
+  transition: 0.2s ease;
+  z-index: 10;
+}
+.modal-backdrop.open { opacity: 1; visibility: visible; }
+.modal { width: min(520px, 100%); padding: 24px; border-radius: 16px; background: white; box-shadow: 0 20px 60px rgba(20, 24, 43, 0.18); }
+.modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+.modal-header h2 { margin: 0; font-family: "Manrope", sans-serif; }
+.modal-close { font-size: 23px; }
+.modal form { display: grid; }
+.modal label { margin: 12px 0 7px; font-size: 14px; font-weight: 700; }
+.modal textarea { width: 100%; resize: vertical; border: 1px solid var(--line); border-radius: 9px; padding: 12px; outline: none; }
+.modal textarea:focus { border-color: #aaa2ec; }
+.modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+.cancel-button, .save-button { height: 44px; padding: 0 16px; border-radius: 9px; font-weight: 700; }
+.cancel-button { border: 1px solid var(--line); background: white; }
+.save-button { border: 0; background: var(--purple); color: white; }
+
+@media (max-width: 600px) {
+  .topbar { height: 76px; padding: 0 16px; }
+  .brand { font-size: 17px; }
+  .brand-mark { width: 36px; height: 36px; }
+  .add-button { height: 44px; padding: 0 12px; }
+  .study-area { width: calc(100% - 24px); margin-top: 28px; }
+  .flashcard { min-height: 400px; }
+  .card-content { padding: 48px 24px 70px; }
+  .card-actions { top: 12px; right: 12px; }
+}
+
+SCRIPT.JS
+==========
+const defaultCards = [
+  { question: "What is the capital of France?", answer: "Paris" },
+  { question: "What is 8 × 7?", answer: "56" },
+  { question: "Which planet is known as the Red Planet?", answer: "Mars" },
+  { question: "What language runs in a web browser?", answer: "JavaScript" },
+  { question: "Who wrote Hamlet?", answer: "William Shakespeare" }
+];
+
+let cards = JSON.parse(localStorage.getItem("flashcards")) || defaultCards;
+let currentIndex = 0;
+let showingAnswer = false;
+let editingIndex = null;
+
+const cardText = document.getElementById("cardText");
+const cardTag = document.getElementById("cardTag");
+const cardCount = document.getElementById("cardCount");
+const cardContent = document.querySelector(".card-content");
+const answerButton = document.getElementById("answerButton");
+const previousButton = document.getElementById("previousButton");
+const nextButton = document.getElementById("nextButton");
+const modalBackdrop = document.getElementById("modalBackdrop");
+const cardForm = document.getElementById("cardForm");
+const questionInput = document.getElementById("questionInput");
+const answerInput = document.getElementById("answerInput");
+const modalTitle = document.getElementById("modalTitle");
+
+function saveCards() {
+  localStorage.setItem("flashcards", JSON.stringify(cards));
+}
+
+function renderCard(animate = false) {
+  if (!cards.length) {
+    cardText.textContent = "No flashcards yet";
+    cardTag.textContent = "DECK";
+    cardCount.textContent = "Card 0 of 0";
+    answerButton.hidden = true;
+    previousButton.disabled = true;
+    nextButton.disabled = true;
+    return;
+  }
+
+  if (animate) cardContent.classList.add("changing");
+
+  window.setTimeout(() => {
+    const card = cards[currentIndex];
+    cardText.textContent = showingAnswer ? card.answer : card.question;
+    cardTag.textContent = showingAnswer ? "ANSWER" : "QUESTION";
+    cardCount.textContent = `Card ${currentIndex + 1} of ${cards.length}`;
+    answerButton.hidden = false;
+    answerButton.textContent = showingAnswer ? "Show Question" : "Show Answer";
+    previousButton.disabled = cards.length < 2;
+    nextButton.disabled = cards.length < 2;
+    cardContent.classList.remove("changing");
+  }, animate ? 140 : 0);
+}
+
+function navigate(direction) {
+  if (cards.length < 2) return;
+  currentIndex = (currentIndex + direction + cards.length) % cards.length;
+  showingAnswer = false;
+  renderCard(true);
+}
+
+answerButton.addEventListener("click", () => {
+  showingAnswer = !showingAnswer;
+  renderCard(true);
+});
+previousButton.addEventListener("click", () => navigate(-1));
+nextButton.addEventListener("click", () => navigate(1));
+
+document.getElementById("addButton").addEventListener("click", () => openModal("add"));
+document.getElementById("editButton").addEventListener("click", () => openModal("edit"));
+document.getElementById("closeModal").addEventListener("click", closeModal);
+document.getElementById("cancelButton").addEventListener("click", closeModal);
+
+modalBackdrop.addEventListener("click", (event) => {
+  if (event.target === modalBackdrop) closeModal();
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && modalBackdrop.classList.contains("open")) closeModal();
+});
+
+function openModal(mode) {
+  if (mode === "edit" && !cards.length) return;
+  editingIndex = mode === "edit" ? currentIndex : null;
+  modalTitle.textContent = mode === "edit" ? "Edit Flashcard" : "Add Flashcard";
+  questionInput.value = mode === "edit" ? cards[currentIndex].question : "";
+  answerInput.value = mode === "edit" ? cards[currentIndex].answer : "";
+  modalBackdrop.classList.add("open");
+  modalBackdrop.setAttribute("aria-hidden", "false");
+  questionInput.focus();
+}
+
+function closeModal() {
+  modalBackdrop.classList.remove("open");
+  modalBackdrop.setAttribute("aria-hidden", "true");
+  cardForm.reset();
+  editingIndex = null;
+}
+
+cardForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const question = questionInput.value.trim();
+  const answer = answerInput.value.trim();
+  if (!question || !answer) return;
+
+  if (editingIndex !== null) {
+    cards[editingIndex] = { question, answer };
+  } else {
+    cards.push({ question, answer });
+    currentIndex = cards.length - 1;
+  }
+
+  showingAnswer = false;
+  saveCards();
+  closeModal();
+  renderCard(true);
+});
+
+document.getElementById("deleteButton").addEventListener("click", () => {
+  if (!cards.length) return;
+  if (!confirm("Delete this flashcard?")) return;
+
+  cards.splice(currentIndex, 1);
+  if (currentIndex >= cards.length) currentIndex = Math.max(0, cards.length - 1);
+  showingAnswer = false;
+  saveCards();
+  renderCard(true);
+});
+
+renderCard();
